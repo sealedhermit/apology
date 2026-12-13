@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f8eefa">
+<title>Operation: Make Deena Smile</title>
+<style>
+  :root {
+    --ink:#51445f; --muted:#897d96; --pink:#f5c9dc; --lav:#ddd2f4;
+    --cream:#fffaf4; --mint:#d8eee3; --shadow:0 18px 55px rgba(99,75,122,.14);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; overflow-x:hidden; color:var(--ink);
+    font-family: ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 12% 10%,rgba(255,255,255,.95),transparent 24rem),
+      radial-gradient(circle at 90% 22%,rgba(255,222,236,.7),transparent 25rem),
+      linear-gradient(145deg,#f8efff,#fff2f5 52%,#eef8f3);
+  }
+  .sky span{position:fixed;z-index:0;pointer-events:none;opacity:.55;animation:float 9s ease-in-out infinite}
+  .sky span:nth-child(1){top:8%;left:7%;font-size:20px}.sky span:nth-child(2){top:18%;right:9%;font-size:25px;animation-delay:-3s}
+  .sky span:nth-child(3){bottom:12%;left:9%;font-size:22px;animation-delay:-5s}.sky span:nth-child(4){bottom:18%;right:7%;font-size:18px;animation-delay:-2s}
+  @keyframes float{50%{transform:translateY(-17px) rotate(12deg)}}
+  main{position:relative;z-index:1;width:min(920px,92vw);margin:0 auto;padding:38px 0 54px}
+  header{text-align:center;margin-bottom:22px}
+  .eyebrow{display:inline-block;padding:8px 14px;border:1px solid #fff;background:#ffffff9c;border-radius:999px;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase;color:#927ba4}
+  h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.25rem,6vw,4.1rem);line-height:1.05;margin:17px 0 10px;letter-spacing:-.04em}
+  h1 em{color:#c47eaa;font-weight:400}
+  .subtitle{color:var(--muted);font-size:1rem;line-height:1.6;margin:0 auto;max-width:540px}
+  .panel{background:#ffffffb8;border:1px solid #fff;border-radius:30px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+  .game{padding:clamp(20px,4vw,38px);display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+  .dice-area{display:flex;flex-direction:column;align-items:center;gap:22px;padding:12px}
+  .stage{height:205px;width:205px;display:grid;place-items:center;perspective:700px}
+  .dice{width:112px;height:112px;position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-28deg);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+  .dice.rolling{animation:shake .22s linear infinite}
+  @keyframes shake{0%{translate:0 0}25%{translate:3px -4px}50%{translate:-3px 3px}75%{translate:2px 4px}100%{translate:0 0}}
+  .face{position:absolute;inset:0;border-radius:20px;background:linear-gradient(145deg,#fff,#f7eaf5);border:2px solid #fff;box-shadow:inset -7px -8px 16px #d9c8e7,inset 6px 6px 13px #fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:17px;gap:4px;backface-visibility:hidden}
+  .face.front{transform:translateZ(56px)}.face.back{transform:rotateY(180deg) translateZ(56px)}
+  .face.right{transform:rotateY(90deg) translateZ(56px)}.face.left{transform:rotateY(-90deg) translateZ(56px)}
+  .face.top{transform:rotateX(90deg) translateZ(56px)}.face.bottom{transform:rotateX(-90deg) translateZ(56px)}
+  .pip{width:17px;height:17px;border-radius:50%;background:linear-gradient(145deg,#c58eb7,#936eaa);align-self:center;justify-self:center;box-shadow:inset 2px 2px 3px #ffffff80,0 2px 4px #a17fa555}
+  .blank{visibility:hidden}
+  .front .pip:nth-child(1){grid-area:1/1}.front .pip:nth-child(2){grid-area:2/2}.front .pip:nth-child(3){grid-area:3/3}
+  .front .pip:nth-child(n+4){display:none}
+  .roll-btn{border:0;border-radius:999px;padding:15px 28px;background:linear-gradient(110deg,#dca9ce,#bca9e8);color:white;font-weight:800;font-size:.95rem;letter-spacing:.06em;box-shadow:0 9px 20px #b99bc855;cursor:pointer;transition:transform .2s,filter .2s}
+  .roll-btn:hover{transform:translateY(-3px);filter:saturate(1.12)}.roll-btn:active{transform:scale(.97)}
+  .hint{font-size:.8rem;color:#9b8ea4;text-align:center}
+  .result{min-height:270px;display:flex;flex-direction:column;justify-content:center;padding:25px;border-radius:24px;background:linear-gradient(145deg,#fffafc,#f8f3ff);border:1px solid #fff;text-align:center}
+  .number{font-size:.75rem;text-transform:uppercase;letter-spacing:.16em;color:#b18ba9;font-weight:800}
+  .result h2{font-family:Georgia,serif;font-size:1.8rem;font-weight:500;margin:12px 0;color:#765b80}
+  .result p{line-height:1.7;color:#71667c;margin:0}
+  .result .little{font-size:1.8rem;margin-bottom:5px}
+  .placeholder{color:#a69aaa!important}
+  .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+  .counter{padding:20px 24px;text-align:center}
+  .counter strong{font-size:1.5rem;color:#bd83ac}
+  .counter p{margin:4px 0 0;color:var(--muted);font-size:.86rem}
+  .michu{padding:22px 24px;display:flex;gap:16px;align-items:center}
+  .puppy{flex:0 0 86px;height:86px;border-radius:26px;background:linear-gradient(145deg,#fff1d9,#fbe0e9);display:grid;place-items:center;font-size:52px;box-shadow:inset 0 0 0 1px #fff}
+  .michu h3{margin:0 0 5px;font-family:Georgia,serif;font-size:1.3rem;font-weight:500}
+  .michu p{margin:0;color:#7e7189;line-height:1.5;font-size:.88rem}
+  .paw{display:inline-block;margin-top:9px;border:1px dashed #d6a4c5;background:#fff7fc;color:#ae7199;padding:7px 11px;border-radius:12px;font-size:.75rem;font-weight:800}
+  .foot{text-align:center;color:#a397aa;font-size:.78rem;margin-top:25px;line-height:1.7}
+  .toast{position:fixed;inset:0;display:none;place-items:center;background:#4c3d594d;z-index:5;padding:20px}
+  .toast.show{display:grid;animation:fade .25s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .toast-card{width:min(390px,100%);background:#fffafd;border:1px solid white;border-radius:28px;padding:28px;text-align:center;box-shadow:0 25px 80px #45305244}
+  .toast-card .big{font-size:4rem}.toast-card h2{font-family:Georgia,serif;font-weight:500;margin:8px 0}.toast-card p{color:#766a80;line-height:1.6}
+  .close{border:0;border-radius:999px;background:#ead9f0;color:#765b80;padding:11px 20px;font-weight:800;cursor:pointer}
+  .confetti{position:fixed;top:-20px;z-index:4;pointer-events:none;animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:0}}
+  @media(max-width:680px){main{padding-top:25px}.game{grid-template-columns:1fr;gap:10px}.stage{height:175px}.result{min-height:220px}.bottom-grid{grid-template-columns:1fr}.michu{padding:18px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><span>✦</span><span>♡</span><span>✧</span><span>♡</span></div>
+<main>
+  <header>
+    <div class="eyebrow">A tiny peace offering · certified by Michu</div>
+    <h1>Operation: <em>Make Deena Smile</em></h1>
+    <p class="subtitle">A highly scientific, completely unnecessary dice-based happiness experiment.<br>One roll at a time. No grumpy faces allowed by the Department of Cuteness.</p>
+  </header>
+
+  <section class="panel game">
+    <div class="dice-area">
+      <div class="stage" aria-label="A six-sided dice">
+        <div class="dice" id="dice">
+          <div class="face front"><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+          <div class="face back"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+          <div class="face right"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+          <div class="face left"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+          <div class="face top"><i class="pip"></i><i class="pip"></i></div>
+          <div class="face bottom"><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i><i class="pip"></i></div>
+        </div>
+      </div>
+      <button class="roll-btn" id="roll">🎲 ROLL THE DICE</button>
+      <div class="hint">Six sides. Six silly outcomes. Infinite affection.</div>
+    </div>
+    <div class="result" aria-live="polite" id="result">
+      <div class="little">🌷 ✨ 🌷</div>
+      <div class="number">Your random message awaits</div>
+      <h2>Ready, Deena?</h2>
+      <p class="placeholder">Give the dice a roll and see what the universe (and one slightly nervous human) has to say.</p>
+    </div>
+  </section>
+
+  <section class="bottom-grid">
+    <div class="panel counter">
+      <strong id="rollCount">0</strong>
+      <p>rolls performed by Her Majesty</p>
+      <p style="margin-top:10px">Unlocked outcomes: <strong id="unlocked">0 / 6</strong></p>
+    </div>
+    <div class="panel michu">
+      <div class="puppy" aria-label="Puppy">🐶</div>
+      <div>
+        <h3>Michu's Apology Court</h3>
+        <p id="michuLine">Chief Justice Michu is warming up the official approval paw. Please present your case.</p>
+        <div class="paw" id="paw">🐾 PAW PENDING</div>
+      </div>
+    </div>
+  </section>
+  <div class="foot">A note from Vidhun: You matter more than winning an argument. ❤️<br>Michu reserves the right to demand treats at any point.</div>
+</main>
+
+<div class="toast" id="toast" role="dialog" aria-modal="true" aria-labelledby="toastTitle">
+  <div class="toast-card">
+    <div class="big">🐾💗🐶</div>
+    <h2 id="toastTitle">Michu's Official Verdict</h2>
+    <p id="toastText">The apology has been sniff-tested.</p>
+    <button class="close" id="close">Accept paw-some verdict</button>
+  </div>
+</div>
+<script>
+const outcomes = [
+  {title:"Emergency Hug Protocol", emoji:"🫂", text:"Attention! Your daily quota of hugs has been compromised. Please collect one immediately from Vidhun. No refunds."},
+  {title:"Cat Council Decision", emoji:"🐱", text:"The cats have reviewed your argument. They have decided that you're cute, Vidhun is an idiot, and everyone should have snacks."},
+  {title:"Universe's Official Announcement", emoji:"🌠", text:"Breaking news: The universe has temporarily suspended all Deena sadness. Apparently, she's too precious for this nonsense."},
+  {title:"Peace Treaty", emoji:"🍫", text:"I, Vidhun, hereby offer one imaginary chocolate, two hugs and unlimited opportunities to bully me. Please sign below."},
+  {title:"Royal Decree", emoji:"👑", text:"Her Majesty Deena is hereby ordered to smile. Failure to comply will result in another extremely stupid joke from Vidhun."},
+  {title:"Secret Level Unlocked", emoji:"💗", text:"Congratulations! You've unlocked unlimited affection, complimentary nonsense and one very annoying human who is ridiculously fond of you."}
+];
+const rotations = [
+  "rotateX(0deg) rotateY(0deg)",
+  "rotateX(0deg) rotateY(180deg)",
+  "rotateX(0deg) rotateY(-90deg)",
+  "rotateX(0deg) rotateY(90deg)",
+  "rotateX(-90deg) rotateY(0deg)",
+  "rotateX(90deg) rotateY(0deg)"
+];
+const dice=document.getElementById("dice"), result=document.getElementById("result");
+const rollBtn=document.getElementById("roll"), countEl=document.getElementById("rollCount");
+const unlockedEl=document.getElementById("unlocked"), michuLine=document.getElementById("michuLine"), paw=document.getElementById("paw");
+const toast=document.getElementById("toast"), toastText=document.getElementById("toastText");
+let rolls=0, seen=new Set(), busy=false;
+function confetti(){
+  const symbols=["♡","✦","✧","🐾","💗"];
+  for(let i=0;i<24;i++){
+    const el=document.createElement("span");el.className="confetti";
+    el.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    el.style.left=Math.random()*100+"vw";el.style.fontSize=(14+Math.random()*17)+"px";
+    el.style.animationDelay=(Math.random()*.5)+"s";
+    document.body.appendChild(el);setTimeout(()=>el.remove(),3300);
+  }
+}
+function showMichu(n){
+  const lines=[
+    "I have inspected Vidhun's apology. It smells like genuine affection. Approved. Now give me treats.",
+    "Human, you have caused unnecessary drama in my household. Apologise properly. Also, where are my biscuits?",
+    "I forgive you on Deena's behalf. However, I cannot guarantee that Deena will. I'm just a puppy.",
+    "One paw stamp of approval! Vidhun is allowed back into the happiness department.",
+    "If you make my favourite human sad again, I will personally chew your slippers.",
+    "Deena deserves all the happiness in the universe. And Vidhun owes her unlimited cuddles."
+  ];
+  michuLine.textContent=lines[n-1];
+  paw.textContent=n===2||n===5?"🐾 PAW OF CAUTION":"🐾 PAW APPROVED";
+  paw.style.background=n===2||n===5?"#fff8e9":"#fff7fc";
+  paw.style.color=n===2||n===5?"#a17c46":"#ae7199";
+}
+function roll(){
+  if(busy)return;busy=true;rollBtn.disabled=true;rollBtn.textContent="✨ ROLLING...";
+  const n=Math.floor(Math.random()*6)+1;
+  const extraX=720+Math.floor(Math.random()*3)*360, extraY=720+Math.floor(Math.random()*3)*360;
+  dice.classList.add("rolling");
+  dice.style.transform=`rotateX(${extraX}deg) rotateY(${extraY}deg)`;
+  setTimeout(()=>{
+    dice.classList.remove("rolling");
+    dice.style.transform=rotations[n-1];
+    const item=outcomes[n-1];rolls++;seen.add(n);
+    countEl.textContent=rolls;unlockedEl.textContent=seen.size+" / 6";
+    result.innerHTML=`<div class="little">${item.emoji}</div><div class="number">The dice has spoken · number ${n}</div><h2>${item.title}</h2><p>${item.text}</p>`;
+    showMichu(n);confetti();
+    if(seen.size===6){
+      setTimeout(()=>{
+        toastText.textContent="All six silly outcomes have been unlocked! Michu says: “I think this silly human really likes you. Can we stop fighting now? I need both of you to be happy. Also, dinner is overdue.”";
+        toast.classList.add("show");
+      },650);
+    }
+    busy=false;rollBtn.disabled=false;rollBtn.textContent="🎲 ROLL AGAIN";
+  },1050);
+}
+rollBtn.addEventListener("click",roll);
+document.getElementById("close").addEventListener("click",()=>toast.classList.remove("show"));
+toast.addEventListener("click",e=>{if(e.target===toast)toast.classList.remove("show")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toast.classList.remove("show")});
+</script>
+</body>
+</html>
