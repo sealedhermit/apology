@@ -22,12 +22,13 @@
   .panel{background:linear-gradient(145deg,#29243aeb,#211f32ed);border:1px solid #76618d66;border-radius:24px;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
   .game{flex:1 1 auto;min-height:0;padding:clamp(10px,2vw,22px);display:grid;grid-template-columns:minmax(125px,.85fr) minmax(0,1.15fr);gap:clamp(8px,2vw,22px);align-items:center}
   .dice-area{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.5vh,16px);padding:4px;min-width:0}
-  .stage{height:clamp(112px,21vh,190px);width:100%;display:grid;place-items:center;perspective:700px}
-  .dice{width:clamp(76px,12vw,108px);height:clamp(76px,12vw,108px);position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-28deg);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-  .dice.rolling{animation:shake .22s linear infinite}
-  @keyframes shake{0%{translate:0 0}25%{translate:3px -4px}50%{translate:-3px 3px}75%{translate:2px 4px}100%{translate:0 0}}
-  .face{position:absolute;inset:0;border-radius:17px;background:linear-gradient(145deg,#f9efff,#cbb9e5);border:2px solid #fff;box-shadow:inset -7px -8px 16px #8d78a9,inset 6px 6px 13px #fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14px;gap:4px;backface-visibility:hidden}
-  .face.front{transform:translateZ(50%)}.face.back{transform:rotateY(180deg) translateZ(50%)}.face.right{transform:rotateY(90deg) translateZ(50%)}.face.left{transform:rotateY(-90deg) translateZ(50%)}.face.top{transform:rotateX(90deg) translateZ(50%)}.face.bottom{transform:rotateX(-90deg) translateZ(50%)}
+   .stage{height:clamp(112px,21vh,190px);width:100%;display:grid;place-items:center;perspective:850px;perspective-origin:50% 42%;position:relative;isolation:isolate}
+  .stage:after{content:"";position:absolute;width:clamp(76px,13vw,118px);height:22px;left:50%;top:76%;transform:translateX(-50%);border-radius:50%;background:#05030c99;filter:blur(13px);z-index:-1;transition:all .5s}
+  .dice{--dice-size:clamp(76px,12vw,108px);--half:calc(var(--dice-size) / 2);width:var(--dice-size);height:var(--dice-size);position:relative;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-28deg);transition:transform 1.15s cubic-bezier(.18,.78,.18,1);will-change:transform}
+  .dice.rolling{animation:tumble 1.05s cubic-bezier(.18,.7,.2,1) both}
+  @keyframes tumble{0%{transform:rotateX(-22deg) rotateY(-28deg) translateY(0) rotateZ(0)}18%{transform:rotateX(210deg) rotateY(250deg) translateY(-22px) rotateZ(70deg)}42%{transform:rotateX(470deg) rotateY(510deg) translateY(-8px) rotateZ(190deg)}68%{transform:rotateX(760deg) rotateY(820deg) translateY(-17px) rotateZ(270deg)}100%{transform:rotateX(1080deg) rotateY(1170deg) translateY(0) rotateZ(360deg)}}
+  .face{position:absolute;inset:0;border-radius:17px;background:linear-gradient(145deg,#fff7ff 0%,#e6d4f5 48%,#bba4d6 100%);border:2px solid #fff;box-shadow:inset -8px -9px 15px #79618f99,inset 5px 5px 12px #ffffff,0 0 12px #dcb9ff55;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14px;gap:4px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .face.front{transform:rotateY(0deg) translateZ(var(--half))}.face.back{transform:rotateY(180deg) translateZ(var(--half))}.face.right{transform:rotateY(90deg) translateZ(var(--half))}.face.left{transform:rotateY(-90deg) translateZ(var(--half))}.face.top{transform:rotateX(90deg) translateZ(var(--half))}.face.bottom{transform:rotateX(-90deg) translateZ(var(--half))}
   .pip{width:clamp(10px,1.8vw,15px);height:clamp(10px,1.8vw,15px);border-radius:50%;background:linear-gradient(145deg,#8b5aa6,#553b75);align-self:center;justify-self:center;box-shadow:inset 2px 2px 3px #ffffff80,0 2px 4px #39284f99}
   .front .pip:nth-child(1){grid-area:1/1}.front .pip:nth-child(2){grid-area:2/2}.front .pip:nth-child(3){grid-area:3/3}.front .pip:nth-child(n+4){display:none}
   .roll-btn{border:0;border-radius:999px;padding:clamp(10px,1.8vh,14px) clamp(15px,2.8vw,24px);background:linear-gradient(110deg,#c77eae,#8877d1);color:white;font-weight:800;font-size:clamp(.7rem,1.8vw,.88rem);letter-spacing:.06em;box-shadow:0 8px 20px #09061188;cursor:pointer;white-space:nowrap;transition:transform .2s,filter .2s}
@@ -121,19 +122,29 @@ const outcomes = [
   {title:"Royal Decree", emoji:"👑", text:"Her Majesty Deena is hereby ordered to smile. Failure to comply will result in another extremely stupid joke from Vidhun."},
   {title:"Secret Level Unlocked", emoji:"💗", text:"Congratulations! You've unlocked unlimited affection, complimentary nonsense and one very annoying human who is ridiculously fond of you."}
 ];
+// Each landing pose keeps the selected face readable while showing the cube's depth.
 const rotations = [
-  "rotateX(0deg) rotateY(0deg)",
-  "rotateX(0deg) rotateY(180deg)",
-  "rotateX(0deg) rotateY(-90deg)",
-  "rotateX(0deg) rotateY(90deg)",
-  "rotateX(-90deg) rotateY(0deg)",
-  "rotateX(90deg) rotateY(0deg)"
+  "rotateX(-22deg) rotateY(-28deg)",
+  "rotateX(-22deg) rotateY(152deg)",
+  "rotateX(-22deg) rotateY(-118deg)",
+  "rotateX(-22deg) rotateY(62deg)",
+  "rotateX(-62deg) rotateY(-28deg)",
+  "rotateX(62deg) rotateY(-28deg)"
 ];
 const dice=document.getElementById("dice"), result=document.getElementById("result");
 const rollBtn=document.getElementById("roll"), countEl=document.getElementById("rollCount");
 const unlockedEl=document.getElementById("unlocked"), michuLine=document.getElementById("michuLine"), paw=document.getElementById("paw");
 const toast=document.getElementById("toast"), toastText=document.getElementById("toastText");
 let rolls=0, seen=new Set(), busy=false;
+// A shuffled six-number deck guarantees every outcome appears once before any repeats.
+let rollDeck=[];
+function refillDeck(){
+  rollDeck=[1,2,3,4,5,6];
+  for(let i=rollDeck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [rollDeck[i],rollDeck[j]]=[rollDeck[j],rollDeck[i]];
+  }
+}
 function confetti(){
   const symbols=["♡","✦","✧","🐾","💗"];
   for(let i=0;i<24;i++){
@@ -160,10 +171,11 @@ function showMichu(n){
 }
 function roll(){
   if(busy)return;busy=true;rollBtn.disabled=true;rollBtn.textContent="✨ ROLLING...";
-  const n=Math.floor(Math.random()*6)+1;
-  const extraX=720+Math.floor(Math.random()*3)*360, extraY=720+Math.floor(Math.random()*3)*360;
+  if(rollDeck.length===0)refillDeck();
+  const n=rollDeck.pop();
+  dice.classList.remove("rolling");
+  void dice.offsetWidth;
   dice.classList.add("rolling");
-  dice.style.transform=`rotateX(${extraX}deg) rotateY(${extraY}deg)`;
   setTimeout(()=>{
     dice.classList.remove("rolling");
     dice.style.transform=rotations[n-1];
